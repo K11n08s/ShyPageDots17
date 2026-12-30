@@ -1,0 +1,131 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>items</key>
+	<array>
+		<dict>
+			<key>cell</key>
+			<string>PSGroupCell</string>
+			<key>footerText</key>
+			<string>Hides the page dots on the Home Screen and shows them while you swipe between pages.</string>
+		</dict>
+		<dict>
+			<key>PostNotification</key>
+			<string>com.k11n08s.shypagedots17/changed</string>
+			<key>cell</key>
+			<string>PSSwitchCell</string>
+			<key>default</key>
+			<true/>
+			<key>defaults</key>
+			<string>com.k11n08s.shypagedots17</string>
+			<key>key</key>
+			<string>enabled</string>
+			<key>label</key>
+			<string>Enabled</string>
+		</dict>
+		<dict>
+			<key>cell</key>
+			<string>PSGroupCell</string>
+			<key>footerText</key>
+			<string>The Search button shares its place with the dots. Turn this off to keep it; the dots are then hidden only if the Search button is off in Settings → Home Screen &amp; App Library.</string>
+		</dict>
+		<dict>
+			<key>PostNotification</key>
+			<string>com.k11n08s.shypagedots17/changed</string>
+			<key>cell</key>
+			<string>PSSwitchCell</string>
+			<key>default</key>
+			<true/>
+			<key>defaults</key>
+			<string>com.k11n08s.shypagedots17</string>
+			<key>key</key>
+			<string>hideSearch</string>
+			<key>label</key>
+			<string>Hide Search Button</string>
+		</dict>
+		<dict>
+			<key>cell</key>
+			<string>PSGroupCell</string>
+			<key>footerText</key>
+			<string>Also hides the dots inside open folders.</string>
+		</dict>
+		<dict>
+			<key>PostNotification</key>
+			<string>com.k11n08s.shypagedots17/changed</string>
+			<key>cell</key>
+			<string>PSSwitchCell</string>
+			<key>default</key>
+			<true/>
+			<key>defaults</key>
+			<string>com.k11n08s.shypagedots17</string>
+			<key>key</key>
+			<string>folders</string>
+			<key>label</key>
+			<string>Folders</string>
+		</dict>
+		<dict>
+			<key>cell</key>
+			<string>PSGroupCell</string>
+			<key>footerText</key>
+			<string>Seconds to wait after swiping before the dots fade out.</string>
+			<key>label</key>
+			<string>Hide After</string>
+		</dict>
+		<dict>
+			<key>PostNotification</key>
+			<string>com.k11n08s.shypagedots17/changed</string>
+			<key>cell</key>
+			<string>PSSliderCell</string>
+			<key>default</key>
+			<real>1.0</real>
+			<key>defaults</key>
+			<string>com.k11n08s.shypagedots17</string>
+			<key>key</key>
+			<string>hideDelay</string>
+			<key>max</key>
+			<real>10.0</real>
+			<key>min</key>
+			<real>0.0</real>
+			<key>showValue</key>
+			<true/>
+		</dict>
+		<dict>
+			<key>cell</key>
+			<string>PSGroupCell</string>
+			<key>footerText</key>
+			<string>Length of the fade in seconds.</string>
+			<key>label</key>
+			<string>Fade Duration</string>
+		</dict>
+		<dict>
+			<key>PostNotification</key>
+			<string>com.k11n08s.shypagedots17/changed</string>
+			<key>cell</key>
+			<string>PSSliderCell</string>
+			<key>default</key>
+			<real>0.6</real>
+			<key>defaults</key>
+			<string>com.k11n08s.shypagedots17</string>
+			<key>key</key>
+			<string>fadeDuration</string>
+			<key>max</key>
+			<real>2.0</real>
+			<key>min</key>
+			<real>0.1</real>
+			<key>showValue</key>
+			<true/>
+		</dict>
+		<dict>
+			<key>cell</key>
+			<string>PSGroupCell</string>
+			<key>footerAlignment</key>
+			<integer>1</integer>
+			<key>footerText</key>
+			<string>Made by K11n08s</string>
+		</dict>
+	</array>
+	<key>title</key>
+	<string>ShyPageDots17</string>
+</dict>
+</plist>

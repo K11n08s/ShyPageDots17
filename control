@@ -1,0 +1,9 @@
+Package: com.k11n08s.shypagedots17
+Name: ShyPageDots17
+Version: 1.0.0
+Architecture: iphoneos-arm64
+Description: Hides the Home Screen page dots until you swipe (iOS 17, rootless).
+Maintainer: K11n08s
+Author: K11n08s
+Section: Tweaks
+Depends: firmware (>= 17.0), firmware (<< 18.0), mobilesubstrate, preferenceloader
