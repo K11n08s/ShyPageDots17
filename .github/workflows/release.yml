@@ -1,0 +1,105 @@
+name: Build and Release
+
+# Manual only: nothing runs on push or pull request.
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Version to release, e.g. 1.0.0 (blank = version in control)"
+        required: false
+        type: string
+      notes:
+        description: "Release notes (blank = generated from commits)"
+        required: false
+        type: string
+      prerelease:
+        description: "Mark as pre-release"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+env:
+  SDKS_COMMIT: 4e758fde09452752d94494591eba65624e4aa56e
+
+jobs:
+  release:
+    # macOS is required: only Apple's linker produces the arm64e ABI iOS 17 needs.
+    runs-on: macos-latest
+    timeout-minutes: 30
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Set version
+        env:
+          INPUT_VERSION: ${{ inputs.version }}
+        run: |
+          VERSION="${INPUT_VERSION#v}"
+          [ -n "$VERSION" ] || VERSION=$(sed -n 's/^Version: //p' control)
+          PATTERN='^[0-9]+(\.[0-9]+)+$'
+          if ! [[ "$VERSION" =~ $PATTERN ]]; then
+            echo "::error::Invalid version: $VERSION"; exit 1
+          fi
+          TAG="v$VERSION"
+          if [ -n "$(git ls-remote --tags origin "refs/tags/$TAG")" ]; then
+            echo "::error::$TAG already exists. Run the workflow again with a new version."; exit 1
+          fi
+          perl -pi -e "s/^Version: .*/Version: $VERSION/" control
+          echo "VERSION=$VERSION" >> "$GITHUB_ENV"
+          echo "TAG=$TAG" >> "$GITHUB_ENV"
+
+      - name: Install Theos and SDK
+        run: |
+          brew install ldid make dpkg
+          git clone -q --depth 1 --recurse-submodules --shallow-submodules https://github.com/theos/theos "$RUNNER_TEMP/theos"
+          git init -q "$RUNNER_TEMP/sdks" && cd "$RUNNER_TEMP/sdks"
+          git remote add origin https://github.com/theos/sdks
+          git sparse-checkout set iPhoneOS16.5.sdk
+          git fetch -q --depth 1 --filter=blob:none origin "$SDKS_COMMIT"
+          git checkout -q FETCH_HEAD
+          cp -R iPhoneOS16.5.sdk "$RUNNER_TEMP/theos/sdks/"
+          echo "THEOS=$RUNNER_TEMP/theos" >> "$GITHUB_ENV"
+          echo "$(brew --prefix make)/libexec/gnubin" >> "$GITHUB_PATH"
+
+      - name: Build
+        run: |
+          make clean package
+          (cd packages && shasum -a 256 *.deb | tee SHA256SUMS.txt)
+
+      - name: Check arm64e ABI
+        run: |
+          for f in .theos/obj/ShyPageDots17.dylib .theos/obj/ShyPageDots17.bundle/ShyPageDots17; do
+            # cpusubtype bytes: 02 = arm64e, 80 = versioned (iOS 14+) ABI
+            lipo "$f" -thin arm64e -output "$RUNNER_TEMP/slice"
+            subtype="$(od -An -tx1 -j8 -N4 "$RUNNER_TEMP/slice" | tr -d ' \n')"
+            echo "$f: $subtype"
+            if [ "$subtype" != "02000080" ]; then
+              echo "::error::$f does not use the new arm64e ABI"; exit 1
+            fi
+          done
+
+      - name: Commit version change
+        run: |
+          if ! git diff --quiet -- control; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git commit -m "Release $VERSION" -- control
+            git push origin "HEAD:$GITHUB_REF_NAME"
+          fi
+
+      - name: Publish release
+        env:
+          NOTES: ${{ inputs.notes }}
+          PRERELEASE: ${{ inputs.prerelease }}
+        run: |
+          ARGS=(--title "$TAG" --target "$(git rev-parse HEAD)")
+          if [ -n "$NOTES" ]; then ARGS+=(--notes "$NOTES"); else ARGS+=(--generate-notes); fi
+          if [ "$PRERELEASE" = "true" ]; then ARGS+=(--prerelease); fi
+          gh release create "$TAG" packages/*.deb packages/SHA256SUMS.txt "${ARGS[@]}"
